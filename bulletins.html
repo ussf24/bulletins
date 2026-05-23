@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bulletins de Notes — 1ère Bac 2025/2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a3c6b 0%, #2e7d32 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    background: #fff;
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  .logo {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #1a3c6b, #2e7d32);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+  }
+  #login-screen h1 {
+    color: #1a3c6b;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  #login-screen p.subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+  .input-group {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-align: center;
+    font-weight: 700;
+    color: #1a3c6b;
+    transition: border-color .2s;
+    text-transform: uppercase;
+  }
+  .input-group input:focus {
+    outline: none;
+    border-color: #1a3c6b;
+  }
+  .input-group input::placeholder {
+    letter-spacing: 1px;
+    font-weight: 400;
+    color: #bbb;
+    font-size: 14px;
+  }
+  #login-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #1a3c6b, #2e7d32);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    letter-spacing: 1px;
+  }
+  #login-btn:hover { opacity: 0.92; }
+  #login-btn:active { transform: scale(0.98); }
+  #error-msg {
+    color: #c62828;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .login-footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #999;
+  }
+
+  /* ── BULLETIN ── */
+  #bulletin-screen {
+    display: none;
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+
+  .bul-header {
+    background: linear-gradient(135deg, #1a3c6b, #2e7d32);
+    color: #fff;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .bul-header-icon {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .bul-header-text h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bul-header-text p {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .bul-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .bul-info-item {
+    background: #f8f9fa;
+    padding: 14px 24px;
+  }
+  .bul-info-item .label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .bul-info-item .value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a3c6b;
+  }
+
+  .bul-title {
+    padding: 20px 24px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  table.notes {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.notes thead th {
+    background: #1a3c6b;
+    color: #fff;
+    padding: 11px 20px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  table.notes thead th:last-child,
+  table.notes thead th:nth-child(3) {
+    text-align: center;
+  }
+  table.notes tbody tr:nth-child(even) td {
+    background: #f4f8ff;
+  }
+  table.notes tbody td {
+    padding: 12px 20px;
+    border-bottom: 1px solid #eee;
+    color: #333;
+  }
+  table.notes tbody td:nth-child(3),
+  table.notes tbody td:last-child {
+    text-align: center;
+    font-weight: 600;
+  }
+  .note-abs {
+    display: inline-block;
+    background: #ff6f00;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .note-val { font-size: 15px; }
+  .note-val.good { color: #2e7d32; }
+  .note-val.bad  { color: #c62828; }
+
+  .bul-moyenne {
+    margin: 20px 24px 24px;
+    border-radius: 12px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bul-moyenne.pass {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border: 2px solid #a5d6a7;
+  }
+  .bul-moyenne.fail {
+    background: linear-gradient(135deg, #ffebee, #ffcdd2);
+    border: 2px solid #ef9a9a;
+  }
+  .bul-moyenne.na {
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+  }
+  .moy-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #333;
+  }
+  .moy-label span {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: #666;
+    margin-top: 3px;
+  }
+  .moy-value {
+    font-size: 36px;
+    font-weight: 800;
+  }
+  .moy-value.pass { color: #2e7d32; }
+  .moy-value.fail { color: #c62828; }
+  .moy-value.na   { color: #999; font-size: 22px; }
+  .mention {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.6);
+  }
+
+  #back-btn {
+    display: block;
+    margin: 0 24px 24px;
+    padding: 13px;
+    background: #f5f5f5;
+    color: #1a3c6b;
+    border: 2px solid #1a3c6b;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  #back-btn:hover { background: #e8edf5; }
+
+  .session-badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 500px) {
+    #login-screen { padding: 36px 24px; }
+    .bul-header { padding: 20px; }
+    table.notes thead th,
+    table.notes tbody td { padding: 10px 14px; }
+    .bul-moyenne { padding: 16px 20px; }
+    .moy-value { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="logo">🎓</div>
+  <h1>Bulletins de Notes</h1>
+  <p class="subtitle">1ère Baccalauréat &mdash; Session 2025/2026<br>Saisissez votre code personnel pour consulter vos notes</p>
+
+  <div class="input-group">
+    <input type="text" id="code-input" placeholder="Entrez votre code (ex: AB001)"
+           maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false">
+  </div>
+  <button id="login-btn" onclick="login()">🔍 Consulter mon bulletin</button>
+  <div id="error-msg">❌ Code incorrect. Veuillez vérifier votre code et réessayer.</div>
+
+  <p class="login-footer">Votre code personnel vous a été remis par l'établissement.<br>
+  En cas de problème, contactez la direction.</p>
+</div>
+
+<!-- ═══ BULLETIN ═══ -->
+<div id="bulletin-screen">
+  <div class="bul-header">
+    <div class="bul-header-icon">📋</div>
+    <div class="bul-header-text">
+      <h2 id="bul-nom">—</h2>
+      <p>Bulletin de Notes — Examen Blanc</p>
+      <span class="session-badge">Session 2025 / 2026 &nbsp;·&nbsp; 1ère Baccalauréat</span>
+    </div>
+  </div>
+
+  <div class="bul-info">
+    <div class="bul-info-item">
+      <div class="label">Numéro de salle</div>
+      <div class="value" id="bul-salle">—</div>
+    </div>
+    <div class="bul-info-item">
+      <div class="label">Code élève</div>
+      <div class="value" id="bul-code">—</div>
+    </div>
+  </div>
+
+  <div class="bul-title">Détail des notes</div>
+
+  <table class="notes">
+    <thead>
+      <tr>
+        <th>Matière</th>
+        <th>Coefficient</th>
+        <th>Note / 20</th>
+      </tr>
+    </thead>
+    <tbody id="notes-body"></tbody>
+  </table>
+
+  <div class="bul-moyenne" id="moy-box">
+    <div>
+      <div class="moy-label">Moyenne Générale<span id="moy-note-abs"></span></div>
+      <div class="mention" id="moy-mention"></div>
+    </div>
+    <div class="moy-value" id="moy-value">—</div>
+  </div>
+
+  <button id="back-btn" onclick="goBack()">← Retour / Consulter un autre bulletin</button>
+</div>
+
+<script>
+const STUDENTS = [{"code": "ABO001", "nom": "Aboubakr el hichou", "salle": "SC12", "francais": 10.75, "coef_fr": 4, "arabe": 6.5, "coef_ar": 2, "islamique": 2, "coef_isl": 2, "histoire": 9, "coef_hist": 2, "moyenne": 7.8}, {"code": "AAN002", "nom": "Aanibi zaynab", "salle": "SC24", "francais": 11.5, "coef_fr": 4, "arabe": 14, "coef_ar": 2, "islamique": 6, "coef_isl": 2, "histoire": 14.5, "coef_hist": 2, "moyenne": 11.5}, {"code": "KHA003", "nom": "Khalil kaddaoui", "salle": "SC14", "francais": 14.75, "coef_fr": 4, "arabe": 14, "coef_ar": 2, "islamique": 12, "coef_isl": 2, "histoire": "ABS", "coef_hist": 2, "moyenne": 13.88}, {"code": "INT004", "nom": "Intissare el hassnaoui", "salle": "SC22", "francais": 17.75, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 11, "coef_isl": 2, "histoire": 19, "coef_hist": 2, "moyenne": 16.5}, {"code": "SAA005", "nom": "Saad berrahim", "salle": "SC14", "francais": 16.25, "coef_fr": 4, "arabe": 14, "coef_ar": 2, "islamique": 13.5, "coef_isl": 2, "histoire": 17.5, "coef_hist": 2, "moyenne": 15.5}, {"code": "JIN006", "nom": "Jinane benslimane", "salle": "SC22", "francais": 14.5, "coef_fr": 4, "arabe": 11, "coef_ar": 2, "islamique": 5.5, "coef_isl": 2, "histoire": 17.25, "coef_hist": 2, "moyenne": 12.55}, {"code": "IYA007", "nom": "Iyad Hsanou", "salle": "SC14", "francais": 15, "coef_fr": 4, "arabe": 13.5, "coef_ar": 2, "islamique": 13, "coef_isl": 2, "histoire": 16, "coef_hist": 2, "moyenne": 14.5}, {"code": "NAO008", "nom": "Naouri Jouhaina", "salle": "SC14", "francais": 15, "coef_fr": 4, "arabe": 6.5, "coef_ar": 2, "islamique": 7, "coef_isl": 2, "histoire": 12, "coef_hist": 2, "moyenne": 11.1}, {"code": "RIF009", "nom": "Riffi bakkioui alae", "salle": "SC14", "francais": 15.25, "coef_fr": 4, "arabe": 13.5, "coef_ar": 2, "islamique": 13, "coef_isl": 2, "histoire": 15, "coef_hist": 2, "moyenne": 14.4}, {"code": "MAL010", "nom": "Malak chairi", "salle": "SC24", "francais": 10.25, "coef_fr": 4, "arabe": 15.5, "coef_ar": 2, "islamique": 7.75, "coef_isl": 2, "histoire": 10.5, "coef_hist": 2, "moyenne": 10.85}, {"code": "SAR011", "nom": "Sara maqsoudi", "salle": "SC22", "francais": 14.25, "coef_fr": 4, "arabe": 15, "coef_ar": 2, "islamique": 14.75, "coef_isl": 2, "histoire": 15, "coef_hist": 2, "moyenne": 14.65}, {"code": "MAN012", "nom": "Manal said", "salle": "SC24", "francais": 7, "coef_fr": 4, "arabe": 8.5, "coef_ar": 2, "islamique": 6, "coef_isl": 2, "histoire": 9.5, "coef_hist": 2, "moyenne": 7.6}, {"code": "KHA013", "nom": "Khadija elanbouri", "salle": "SC13", "francais": 5, "coef_fr": 4, "arabe": 8, "coef_ar": 2, "islamique": 6, "coef_isl": 2, "histoire": 8, "coef_hist": 2, "moyenne": 6.4}, {"code": "RAN014", "nom": "Rania Neqraoui", "salle": "SC22", "francais": 17.25, "coef_fr": 4, "arabe": 15.5, "coef_ar": 2, "islamique": 10.5, "coef_isl": 2, "histoire": 17, "coef_hist": 2, "moyenne": 15.5}, {"code": "HAN015", "nom": "Hanae akdi", "salle": "SC24", "francais": 7, "coef_fr": 4, "arabe": 11, "coef_ar": 2, "islamique": 10, "coef_isl": 2, "histoire": 9.75, "coef_hist": 2, "moyenne": 8.95}, {"code": "OMA016", "nom": "Omar afilal sghir", "salle": "SC14", "francais": 14.75, "coef_fr": 4, "arabe": 12.5, "coef_ar": 2, "islamique": 13, "coef_isl": 2, "histoire": 16, "coef_hist": 2, "moyenne": 14.2}, {"code": "SAA017", "nom": "Saad louajdi", "salle": "SC22", "francais": 18.75, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 15.75, "coef_isl": 2, "histoire": 8.5, "coef_hist": 2, "moyenne": 15.55}, {"code": "BEN018", "nom": "Bendriss assil", "salle": "SC24", "francais": 8.25, "coef_fr": 4, "arabe": 8, "coef_ar": 2, "islamique": 3, "coef_isl": 2, "histoire": "ABS", "coef_hist": 2, "moyenne": 6.88}, {"code": "ABD019", "nom": "Abdelaziz Ibn khayat", "salle": "SC22", "francais": 14.25, "coef_fr": 4, "arabe": 18.5, "coef_ar": 2, "islamique": 14.75, "coef_isl": 2, "histoire": 16.25, "coef_hist": 2, "moyenne": 15.6}, {"code": "AN020", "nom": "انتصار التلشيحي", "salle": "SC14", "francais": 14.75, "coef_fr": 4, "arabe": 13, "coef_ar": 2, "islamique": 12, "coef_isl": 2, "histoire": 10, "coef_hist": 2, "moyenne": 12.9}, {"code": "ALO021", "nom": "Aloui kholoud", "salle": "SC14", "francais": 14, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 13.5, "coef_isl": 2, "histoire": 12.75, "coef_hist": 2, "moyenne": 14.25}, {"code": "SAA022", "nom": "Saad jbaili", "salle": "SC22", "francais": 17.75, "coef_fr": 4, "arabe": 10, "coef_ar": 2, "islamique": 7.5, "coef_isl": 2, "histoire": 12.5, "coef_hist": 2, "moyenne": 13.1}, {"code": "SAA023", "nom": "Saad SAIHI", "salle": "SC22", "francais": 18, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 17.5, "coef_isl": 2, "histoire": 18.5, "coef_hist": 2, "moyenne": 17.8}, {"code": "FAC024", "nom": "Facoiti Abderrahmane", "salle": "SC15", "francais": 15.5, "coef_fr": 4, "arabe": 19, "coef_ar": 2, "islamique": 16, "coef_isl": 2, "histoire": 16.5, "coef_hist": 2, "moyenne": 16.5}, {"code": "ZAY025", "nom": "Zayd Bjayou", "salle": "SC11", "francais": 15.75, "coef_fr": 4, "arabe": 11, "coef_ar": 2, "islamique": 10.75, "coef_isl": 2, "histoire": 13, "coef_hist": 2, "moyenne": 13.25}, {"code": "BAS026", "nom": "Basma kharkhour", "salle": "SC22", "francais": 17.25, "coef_fr": 4, "arabe": 19.5, "coef_ar": 2, "islamique": 18.5, "coef_isl": 2, "histoire": 20, "coef_hist": 2, "moyenne": 18.5}, {"code": "AMA027", "nom": "Amani belqaid", "salle": "SC13", "francais": 15.75, "coef_fr": 4, "arabe": 15.5, "coef_ar": 2, "islamique": 15.75, "coef_isl": 2, "histoire": 14, "coef_hist": 2, "moyenne": 15.35}, {"code": "LAG028", "nom": "Laghmich Mohamed Ali", "salle": "SC22", "francais": 19.5, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 17.75, "coef_isl": 2, "histoire": 18.75, "coef_hist": 2, "moyenne": 18.5}, {"code": "RAI029", "nom": "Raihana boumdini", "salle": "SC12", "francais": 11.75, "coef_fr": 4, "arabe": 13, "coef_ar": 2, "islamique": 6, "coef_isl": 2, "histoire": 16.5, "coef_hist": 2, "moyenne": 11.8}, {"code": "MOT030", "nom": "Motaim Saad", "salle": "SC22", "francais": 17.25, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 16.5, "coef_isl": 2, "histoire": 17.75, "coef_hist": 2, "moyenne": 17.15}, {"code": "ZAK031", "nom": "Zakaria boukhris", "salle": "SC14", "francais": 15.25, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 16.5, "coef_isl": 2, "histoire": 18, "coef_hist": 2, "moyenne": 16.2}, {"code": "FAD032", "nom": "Fadoua elmari", "salle": "SC15", "francais": 15.25, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 14, "coef_isl": 2, "histoire": 17.5, "coef_hist": 2, "moyenne": 15.8}, {"code": "YAS033", "nom": "Yasmine saheli", "salle": "SC24", "francais": 17.75, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 14, "coef_isl": 2, "histoire": 19, "coef_hist": 2, "moyenne": 16.9}, {"code": "LIL034", "nom": "Lilyakadiri", "salle": "SC15", "francais": 17.25, "coef_fr": 4, "arabe": 19, "coef_ar": 2, "islamique": 16.5, "coef_isl": 2, "histoire": 19, "coef_hist": 2, "moyenne": 17.8}, {"code": "NOU035", "nom": "Nour khoudrani", "salle": "SC12", "francais": 14.5, "coef_fr": 4, "arabe": 7, "coef_ar": 2, "islamique": 11.5, "coef_isl": 2, "histoire": 14.5, "coef_hist": 2, "moyenne": 12.4}, {"code": "JIH036", "nom": "Jihane Elkouchi", "salle": "SC11", "francais": 15.25, "coef_fr": 4, "arabe": 15.5, "coef_ar": 2, "islamique": 13, "coef_isl": 2, "histoire": 17, "coef_hist": 2, "moyenne": 15.2}, {"code": "SAF037", "nom": "Safae el jaouhari", "salle": "SC15", "francais": 7.25, "coef_fr": 4, "arabe": 2.5, "coef_ar": 2, "islamique": 2, "coef_isl": 2, "histoire": 8, "coef_hist": 2, "moyenne": 5.4}, {"code": "AMI038", "nom": "Amina yacoubi", "salle": "SC11", "francais": 17.75, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 13.75, "coef_isl": 2, "histoire": 19, "coef_hist": 2, "moyenne": 16.85}, {"code": "MOH039", "nom": "Mohamed El Amrani", "salle": "SC12", "francais": 11.25, "coef_fr": 4, "arabe": 13.5, "coef_ar": 2, "islamique": 11.75, "coef_isl": 2, "histoire": 7.25, "coef_hist": 2, "moyenne": 11.0}, {"code": "MOH040", "nom": "Mohamed benmoina", "salle": "SC13", "francais": 13.75, "coef_fr": 4, "arabe": 18, "coef_ar": 2, "islamique": 16, "coef_isl": 2, "histoire": 18, "coef_hist": 2, "moyenne": 15.9}, {"code": "AFN041", "nom": "Afnane ben yamoune", "salle": "SC24", "francais": 6.5, "coef_fr": 4, "arabe": 6, "coef_ar": 2, "islamique": 6, "coef_isl": 2, "histoire": 9.75, "coef_hist": 2, "moyenne": 6.95}, {"code": "WAS042", "nom": "Wassim Elhichou", "salle": "SC12", "francais": 17.5, "coef_fr": 4, "arabe": 15.5, "coef_ar": 2, "islamique": 17, "coef_isl": 2, "histoire": 19.5, "coef_hist": 2, "moyenne": 17.4}, {"code": "LOU043", "nom": "Louay mahire", "salle": "SC24", "francais": 4, "coef_fr": 4, "arabe": 6, "coef_ar": 2, "islamique": 3.75, "coef_isl": 2, "histoire": 6.5, "coef_hist": 2, "moyenne": 4.85}, {"code": "EL044", "nom": "El azaar douae", "salle": "SC12", "francais": 17, "coef_fr": 4, "arabe": 17, "coef_ar": 2, "islamique": 6.5, "coef_isl": 2, "histoire": 15, "coef_hist": 2, "moyenne": 14.5}, {"code": "RIH045", "nom": "Rihab bouamaro", "salle": "SC24", "francais": 11.75, "coef_fr": 4, "arabe": 9, "coef_ar": 2, "islamique": 9, "coef_isl": 2, "histoire": 9, "coef_hist": 2, "moyenne": 10.1}, {"code": "MOH046", "nom": "Mohamed mnari", "salle": "SC24", "francais": 11, "coef_fr": 4, "arabe": 13.5, "coef_ar": 2, "islamique": 12, "coef_isl": 2, "histoire": 16.75, "coef_hist": 2, "moyenne": 12.85}, {"code": "INE047", "nom": "Ines Mazouz", "salle": "SC11", "francais": 17, "coef_fr": 4, "arabe": 12, "coef_ar": 2, "islamique": 12.75, "coef_isl": 2, "histoire": 17.5, "coef_hist": 2, "moyenne": 15.25}, {"code": "ASA048", "nom": "Asaad belhaj tozani", "salle": "SC15", "francais": 8.5, "coef_fr": 4, "arabe": "ABS", "coef_ar": 2, "islamique": 6.5, "coef_isl": 2, "histoire": 13.5, "coef_hist": 2, "moyenne": 9.25}, {"code": "MOH049", "nom": "Mohamed yassine benhamidan", "salle": "SC14", "francais": 13, "coef_fr": 4, "arabe": 13, "coef_ar": 2, "islamique": 11, "coef_isl": 2, "histoire": 14.75, "coef_hist": 2, "moyenne": 12.95}, {"code": "HOU050", "nom": "Houssam stitou", "salle": "SC15", "francais": 14.5, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 13, "coef_isl": 2, "histoire": 17.5, "coef_hist": 2, "moyenne": 15.1}, {"code": "MAR051", "nom": "Marwa oulali", "salle": "SC13", "francais": 12.25, "coef_fr": 4, "arabe": 3, "coef_ar": 2, "islamique": 4, "coef_isl": 2, "histoire": 8.5, "coef_hist": 2, "moyenne": 8.0}, {"code": "SAL052", "nom": "Salma el khayyat", "salle": "SC24", "francais": 16.5, "coef_fr": 4, "arabe": 5, "coef_ar": 2, "islamique": 18.5, "coef_isl": 2, "histoire": 16.75, "coef_hist": 2, "moyenne": 14.65}, {"code": "SON053", "nom": "Sondous boumani", "salle": "SC15", "francais": 3.75, "coef_fr": 4, "arabe": 5.5, "coef_ar": 2, "islamique": 4.5, "coef_isl": 2, "histoire": 12, "coef_hist": 2, "moyenne": 5.9}, {"code": "HAJ054", "nom": "Hajare bettioui", "salle": "SC24", "francais": 16.25, "coef_fr": 4, "arabe": 10.5, "coef_ar": 2, "islamique": 16.75, "coef_isl": 2, "histoire": 15.75, "coef_hist": 2, "moyenne": 15.1}, {"code": "LOU055", "nom": "Louay aloili", "salle": "SC24", "francais": 6.75, "coef_fr": 4, "arabe": 8, "coef_ar": 2, "islamique": 3.5, "coef_isl": 2, "histoire": 9.75, "coef_hist": 2, "moyenne": 6.95}, {"code": "SEH056", "nom": "SEHILI Mohamed Amine", "salle": "SC11", "francais": 18.75, "coef_fr": 4, "arabe": 15, "coef_ar": 2, "islamique": 17.5, "coef_isl": 2, "histoire": 20, "coef_hist": 2, "moyenne": 18.0}, {"code": "ABD057", "nom": "Abdorahman zahi", "salle": "SC11", "francais": 4.25, "coef_fr": 4, "arabe": 3, "coef_ar": 2, "islamique": 7, "coef_isl": 2, "histoire": 9, "coef_hist": 2, "moyenne": 5.5}, {"code": "CHE058", "nom": "Chefira Ziad", "salle": "SC11", "francais": 18.25, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 14, "coef_isl": 2, "histoire": 18, "coef_hist": 2, "moyenne": 16.9}, {"code": "HIB059", "nom": "Hiba Benrahhal", "salle": "SC11", "francais": 19.5, "coef_fr": 4, "arabe": 13, "coef_ar": 2, "islamique": 15.75, "coef_isl": 2, "histoire": 17, "coef_hist": 2, "moyenne": 16.95}, {"code": "DIN060", "nom": "Dina Marso", "salle": "SC11", "francais": 19, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 17.5, "coef_isl": 2, "histoire": 17, "coef_hist": 2, "moyenne": 17.7}, {"code": "MAR061", "nom": "Mariame Anouar", "salle": "SC15", "francais": 15.5, "coef_fr": 4, "arabe": 16, "coef_ar": 2, "islamique": 12.75, "coef_isl": 2, "histoire": 16.25, "coef_hist": 2, "moyenne": 15.2}, {"code": "TAS062", "nom": "Tasnime Benkraicha", "salle": "SC15", "francais": 13.25, "coef_fr": 4, "arabe": 6, "coef_ar": 2, "islamique": 1.5, "coef_isl": 2, "histoire": 4, "coef_hist": 2, "moyenne": 7.6}, {"code": "ROU063", "nom": "Roua chimouh", "salle": "SC11", "francais": 19, "coef_fr": 4, "arabe": 13, "coef_ar": 2, "islamique": 15, "coef_isl": 2, "histoire": 16.5, "coef_hist": 2, "moyenne": 16.5}, {"code": "AYA064", "nom": "Aya ben kaddour", "salle": "SC12", "francais": 17.25, "coef_fr": 4, "arabe": 11, "coef_ar": 2, "islamique": 15.75, "coef_isl": 2, "histoire": 16, "coef_hist": 2, "moyenne": 15.45}, {"code": "BOU065", "nom": "Bouchra lkenibi", "salle": "SC13", "francais": 10.75, "coef_fr": 4, "arabe": 11, "coef_ar": 2, "islamique": 11, "coef_isl": 2, "histoire": 10, "coef_hist": 2, "moyenne": 10.7}, {"code": "HAK066", "nom": "Hakima bouira", "salle": "SC13", "francais": 4.75, "coef_fr": 4, "arabe": "ABS", "coef_ar": 2, "islamique": 12.5, "coef_isl": 2, "histoire": 16, "coef_hist": 2, "moyenne": 9.5}, {"code": "LAM067", "nom": "Lamrani nizar", "salle": "SC15", "francais": 6.25, "coef_fr": 4, "arabe": 5.5, "coef_ar": 2, "islamique": 4.5, "coef_isl": 2, "histoire": 10.5, "coef_hist": 2, "moyenne": 6.6}, {"code": "EL068", "nom": "El hasnaouy Marwa", "salle": "SC12", "francais": 16.25, "coef_fr": 4, "arabe": 8, "coef_ar": 2, "islamique": 9, "coef_isl": 2, "histoire": 15.25, "coef_hist": 2, "moyenne": 12.95}, {"code": "ILY069", "nom": "Ilyass sbiti", "salle": "", "francais": 3.25, "coef_fr": 4, "arabe": 9, "coef_ar": 2, "islamique": 3.5, "coef_isl": 2, "histoire": 11.25, "coef_hist": 2, "moyenne": 6.05}, {"code": "ILY070", "nom": "Ilyass jardani", "salle": "", "francais": 2.75, "coef_fr": 4, "arabe": 2.5, "coef_ar": 2, "islamique": 1, "coef_isl": 2, "histoire": 5.5, "coef_hist": 2, "moyenne": 2.9}, {"code": "MAL071", "nom": "Malak alakkou", "salle": "", "francais": 6.5, "coef_fr": 4, "arabe": 12.5, "coef_ar": 2, "islamique": 5.5, "coef_isl": 2, "histoire": 11.5, "coef_hist": 2, "moyenne": 8.5}, {"code": "ABD072", "nom": "Abdelaziz el ghazi", "salle": "", "francais": 3.25, "coef_fr": 4, "arabe": 8.5, "coef_ar": 2, "islamique": 5.5, "coef_isl": 2, "histoire": 8, "coef_hist": 2, "moyenne": 5.7}, {"code": "AMI073", "nom": "Amina El mqadem", "salle": "", "francais": 10.5, "coef_fr": 4, "arabe": 9, "coef_ar": 2, "islamique": 8, "coef_isl": 2, "histoire": 13, "coef_hist": 2, "moyenne": 10.2}, {"code": "HA074", "nom": "حفصة مذكر", "salle": "", "francais": "ABS", "coef_fr": 4, "arabe": "ABS", "coef_ar": 2, "islamique": "ABS", "coef_isl": 2, "histoire": 7.5, "coef_hist": 2, "moyenne": 7.5}, {"code": "INT075", "nom": "Intissare", "salle": "", "francais": "ABS", "coef_fr": 4, "arabe": 0, "coef_ar": 2, "islamique": "ABS", "coef_isl": 2, "histoire": "ABS", "coef_hist": 2, "moyenne": null}];
+
+// Build lookup map (case-insensitive, trimmed)
+const MAP = {};
+STUDENTS.forEach(s => { MAP[s.code.trim().toUpperCase()] = s; });
+
+function noteCell(val) {
+  if (val === "ABS") return `<span class="note-abs">ABS</span>`;
+  if (val === null || val === undefined) return `<span class="note-abs">ABS</span>`;
+  const n = parseFloat(val);
+  const cls = n >= 10 ? 'good' : 'bad';
+  return `<span class="note-val ${cls}">${n % 1 === 0 ? n + '.00' : n.toFixed(2)}</span>`;
+}
+
+function mention(m) {
+  if (m === null) return '';
+  if (m >= 16) return 'Très Bien';
+  if (m >= 14) return 'Bien';
+  if (m >= 12) return 'Assez Bien';
+  if (m >= 10) return 'Passable';
+  return 'Insuffisant';
+}
+
+function login() {
+  const raw = document.getElementById('code-input').value.trim().toUpperCase();
+  const err = document.getElementById('error-msg');
+  if (!raw) { err.style.display='block'; err.textContent='⚠️ Veuillez entrer votre code.'; return; }
+  const s = MAP[raw];
+  if (!s) { err.style.display='block'; err.textContent='❌ Code incorrect. Vérifiez votre code et réessayez.'; return; }
+  err.style.display='none';
+  showBulletin(s);
+}
+
+function showBulletin(s) {
+  document.getElementById('bul-nom').textContent = s.nom;
+  document.getElementById('bul-salle').textContent = s.salle || '—';
+  document.getElementById('bul-code').textContent = s.code;
+
+  const matieres = [
+    { label: 'Français', note: s.francais, coef: s.coef_fr },
+    { label: 'Arabe', note: s.arabe, coef: s.coef_ar },
+    { label: 'Éducation Islamique', note: s.islamique, coef: s.coef_isl },
+    { label: 'Histoire-Géographie', note: s.histoire, coef: s.coef_hist },
+  ];
+
+  const tbody = document.getElementById('notes-body');
+  tbody.innerHTML = matieres.map(m => `
+    <tr>
+      <td>${m.label}</td>
+      <td style="text-align:center;color:#555">${m.coef}</td>
+      <td>${noteCell(m.note)}</td>
+    </tr>`).join('');
+
+  const moyBox = document.getElementById('moy-box');
+  const moyVal = document.getElementById('moy-value');
+  const moyMention = document.getElementById('moy-mention');
+  const moyNote = document.getElementById('moy-note-abs');
+
+  const hasAbs = [s.francais, s.arabe, s.islamique, s.histoire].some(v => v === "ABS");
+
+  if (s.moyenne !== null && s.moyenne !== undefined) {
+    const pass = s.moyenne >= 10;
+    moyBox.className = 'bul-moyenne ' + (pass ? 'pass' : 'fail');
+    moyVal.className = 'moy-value ' + (pass ? 'pass' : 'fail');
+    moyVal.textContent = s.moyenne.toFixed(2);
+    const m = mention(s.moyenne);
+    moyMention.textContent = m;
+    moyNote.textContent = hasAbs ? ' (calculée sur matières présentes)' : '';
+  } else {
+    moyBox.className = 'bul-moyenne na';
+    moyVal.className = 'moy-value na';
+    moyVal.textContent = 'N/A';
+    moyMention.textContent = '';
+    moyNote.textContent = ' — Absences multiples';
+  }
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('bulletin-screen').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function goBack() {
+  document.getElementById('bulletin-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('code-input').value = '';
+  document.getElementById('code-input').focus();
+}
+
+// Allow Enter key
+document.getElementById('code-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') login();
+});
+</script>
+</body>
+</html>
